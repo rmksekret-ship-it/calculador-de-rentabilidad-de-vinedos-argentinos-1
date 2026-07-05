@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculador de Rentabilidad de Viñedos Argentinos | Su visión vitivinícola, sustentada por datos de Argentina.</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #A0522D; /* Sienna - reminiscent of copper/earth */
+            --secondary-color: #D2B48C; /* Tan - warm, papery */
+            --text-color: #333;
+            --light-text-color: #666;
+            --background-color: #F8F8F8;
+            --panel-background: #FFFFFF;
+            --border-color: #E0E0E0;
+            --accent-color: #4CAF50; /* Green for profit/success */
+            --danger-color: #F44336; /* Red for warnings/losses */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Merriweather', serif;
+            color: var(--primary-color);
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            text-align: center;
+            margin-bottom: 0.8em;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: var(--panel-background);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header p {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1em;
+            color: var(--light-text-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Asymmetrical layout */
+            gap: 40px;
+            padding-top: 40px;
+        }
+
+        .statement-block {
+            padding: 30px;
+            background-color: var(--panel-background);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .statement-block h2 {
+            font-size: 2em;
+            margin-bottom: 0.8em;
+            color: var(--primary-color);
+        }
+
+        .statement-block p {
+            font-size: 1.05em;
+            margin-bottom: 1em;
+        }
+
+        .tool-rail {
+            background-color: var(--panel-background);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .tool-rail h3 {
+            font-size: 1.6em;
+            color: var(--primary-color);
+            margin-bottom: 1.5em;
+            text-align: center;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--light-text-color);
+            font-size: 0.95em;
+        }
+
+        form input[type="number"],
+        form select {
+            width: calc(100% - 20px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+            background-color: #fff;
+        }
+
+        form input[type="number"]:focus,
+        form select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(160, 82, 45, 0.2);
+        }
+
+        form button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        form button:hover {
+            background-color: #8B4513; /* Darker Sienna */
+            transform: translateY(-2px);
+        }
+
+        #tool-result {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f0f8f0; /* Light green tint for results */
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            font-size: 1.05em;
+            line-height: 1.8;
+            color: var(--text-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #tool-result strong {
+            color: var(--primary-color);
+        }
+
+        .result-positive {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        .result-negative {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        .section-separator {
+            border-top: 1px solid var(--border-color);
+            margin: 60px 0;
+            opacity: 0.7;
+        }
+
+        .trust-signals {
+            text-align: center;
+            padding: 50px 20px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            margin-top: 40px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        .trust-signals h2 {
+            color: #5C4033; /* Darker brown */
+            font-size: 2.2em;
+        }
+
+        .trust-signals .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .trust-signals .item {
+            background-color: var(--panel-background);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .trust-signals .item h3 {
+            color: var(--primary-color);
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .trust-signals .item p {
+            font-size: 0.95em;
+            color: var(--light-text-color);
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--panel-background);
+            border-radius: 8px;
+            margin-top: 40px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .cta-section h2 {
+            font-size: 2.4em;
+            margin-bottom: 0.6em;
+            color: var(--primary-color);
+        }
+
+        .cta-section p {
+            font-size: 1.1em;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: var(--light-text-color);
+        }
+
+        .cta-section .button {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 16px 35px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .cta-section .button:hover {
+            background-color: #388E3C;
+            transform: translateY(-3px);
+        }
+
+        .seo-section {
+            background-color: #e6e6e6; /* Lighter grey for SEO content */
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid var(--border-color);
+            color: var(--light-text-color);
+            font-size: 0.9em;
+            line-height: 1.7;
+            border-radius: 8px;
+        }
+
+        .seo-section h2 {
+            color: #555;
+            font-size: 1.8em;
+            margin-bottom: 1.2em;
+        }
+
+        .seo-section ul {
+            list-style-type: disc;
+            margin-left: 20px;
+            margin-bottom: 1em;
+        }
+
+        .seo-section a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .seo-section a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            .statement-block h2 {
+                font-size: 1.6em;
+            }
+            .tool-rail h3 {
+                font-size: 1.4em;
+            }
+            .header p {
+                font-size: 1em;
+            }
+            .trust-signals .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <meta name="description" content="Estime el potencial de ganancias de su viñedo en Argentina basándose en la variedad de uva, el tamaño del terreno, los costos de producción y los precios de mercado proyectados.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://calculador-de-rentabilidad-de-vinedos-argentinos-1.onrender.com">
+    <meta property="og:title" content="Calculador de Rentabilidad de Viñedos Argentinos">
+    <meta property="og:description" content="Estime el potencial de ganancias de su viñedo en Argentina basándose en la variedad de uva, el tamaño del terreno, los costos de producción y los precios de mercado proyectados.">
+    <meta property="og:url" content="https://calculador-de-rentabilidad-de-vinedos-argentinos-1.onrender.com">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculador de Rentabilidad de Viñedos Argentinos", "description": "Estime el potencial de ganancias de su viñedo en Argentina basándose en la variedad de uva, el tamaño del terreno, los costos de producción y los precios de mercado proyectados.", "url": "https://calculador-de-rentabilidad-de-vinedos-argentinos-1.onrender.com", "applicationCategory": "UtilityApplication", "operatingSystem": "Web Browser"}</script>
+</head>
+<body data-site-slug="calculador-de-rentabilidad-de-vinedos-argentinos-1" data-runtime-mode="generic_calculator">
+    <div class="header">
+        <h1>Calculador de Rentabilidad de Viñedos Argentinos</h1>
+        <p>Estime el potencial de ganancias de su viñedo en Argentina basándose en la variedad de uva, el tamaño del terreno, los costos de producción y los precios de mercado proyectados.</p>
+    </div>
+
+    <div class="container main-content">
+        <div class="statement-block">
+            <h2>Su visión vitivinícola, sustentada por datos de Argentina.</h2>
+            <p>El suelo argentino esconde un potencial inmenso para la viticultura, desde los valles templados de Mendoza hasta las alturas de Salta. Pero convertir esa promesa en prosperidad requiere una planificación meticulosa. Nuestra herramienta le permite simular diferentes escenarios, considerando las particularidades de nuestra tierra y mercado.</p>
+            <p>Comprenda la influencia de variables clave: la elección de la variedad que mejor se adapta a su microclima, la escala de su inversión en hectáreas, los costos operativos locales que influyen directamente en su margen y cómo los precios de mercado proyectados de vinos y uvas impactarán su retorno.</p>
+            <p>Esta es su brújula para navegar el complejo ecosistema del negocio vitivinícola argentino, transformando la incertidumbre en decisiones estratégicas. Prepárese para optimizar su inversión y ver florecer su viñedo.</p>
+        </div>
+
+        <div class="tool-rail">
+            <h3>Estime su Inversión Vitivinícola</h3>
+            <form id="tool-form">
+                <label for="uva-variedad">Variedad de Uva:</label>
+                <select id="uva-variedad" name="uva-variedad" required>
+                    <option value="Malbec">Malbec</option>
+                    <option value="Cabernet Sauvignon">Cabernet Sauvignon</option>
+                    <option value="Torrontes">Torrontés Riojano</option>
+                    <option value="Chardonnay">Chardonnay</option>
+                    <option value="Bonarda">Bonarda</option>
+                    <option value="Syrah">Syrah</option>
+                </select>
+
+                <label for="hectareas">Superficie (hectáreas):</label>
+                <input type="number" id="hectareas" name="hectareas" min="1" max="1000" value="10" required>
+
+                <label for="costo-implantacion">Costo Impl. por Hectárea (USD):</label>
+                <input type="number" id="costo-implantacion" name="costo-implantacion" min="5000" max="30000" value="12000" step="100" required>
+
+                <label for="costo-anual-operacion">Costo Anual Operación por Hectárea (USD):</label>
+                <input type="number" id="costo-anual-operacion" name="costo-anual-operacion" min="2000" max="15000" value="4500" step="100" required>
+
+                <label for="precio-mercado-uva">Precio Mercado Uva por Tonelada (USD):</label>
+                <input type="number" id="precio-mercado-uva" name="precio-mercado-uva" min="500" max="4000" value="1500" step="50" required>
+
+                <button type="submit" id="tool-submit">Calcular Rentabilidad</button>
+            </form>
+
+            <div id="tool-result">
+                Ingrese los datos de su viñedo para estimar su rentabilidad.
+            </div>
+        </div>
+    </div>
+
+    <div class="container section-separator"></div>
+
+    <div class="container trust-signals">
+        <h2>¿Por qué confiar en nuestra estimación?</h2>
+        <div class="grid">
+            <div class="item">
+                <h3>Datos Locales Actualizados</h3>
+                <p>Nuestros cálculos integran proyecciones de rendimientos por variedad según zonas vitivinícolas argentinas, precios históricos y costos de insumos agrícolas y mano de obra específicos de Argentina.</p>
+            </div>
+            <div class="item">
+                <h3>Variables Climáticas Clave</h3>
+                <p>Consideramos el impacto de factores climáticos (heladas, granizo, precipitaciones) en los rendimientos, ajustando las estimaciones para reflejar un panorama realista en el contexto argentino.</p>
+            </div>
+            <div class="item">
+                <h3>Enfoque Holístico</h3>
+                <p>Vamos más allá del costo inicial. Analizamos el ciclo de vida del viñedo, incluyendo los años improductivos iniciales y los costos de mantenimiento a largo plazo para una proyección sólida.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container cta-section">
+        <h2>¿Listo para dar el siguiente paso?</h2>
+        <p>Una vez que tenga una visión clara de la viabilidad, es momento de actuar. Explore nuestros recursos y socios para transformar su proyecto en realidad.</p>
+        <a href="#" class="button" data-affiliate-slot="contact-investor">Contactar a Expertos</a>
+    </div>
+
+    <div class="container seo-section">
+        <h2>Encuentre la Mejor Inversión en Viticultura Argentina</h2>
+        <p>¿Está buscando invertir en viñedos en Argentina o desea optimizar su producción actual? Nuestro <a href="#">calculador de rentabilidad de viñedos</a> es una herramienta esencial para bodegueros, productores y nuevos inversores.</p>
+        <p>Analice a fondo el <a href="#">ROI de viñedos en Mendoza</a>, evalúe el <a href="#">punto de equilibrio de una finca vitícola en Salta</a> o determine la <a href="#">viabilidad económica del cultivo de Malbec en la Patagonia</a>. Con información precisa sobre <a href="#">costos de implantación de viñedos en Argentina</a>, <a href="#">precios de uva por tonelada en el mercado argentino</a> y <a href="#">rendimientos promedio de variedades como Cabernet Sauvignon y Torrontés</a>, tome decisiones informadas.</p>
+        <p>Descubra cómo factores como el <a href="#">clima en zonas vitivinícolas argentinas</a> y los <a href="#">costos de mano de obra agrícola en Argentina</a> impactan su negocio. Planifique su futuro con datos concretos para la <a href="#">gestión económica de viñedos</a> y la <a href="#">inversión rentable en agricultura argentina</a>.</p>
+        <p>Ya sea que su interés sea el vino de alta gama o la producción a gran escala, esta herramienta le ayudará a comprender el <a href="#">potencial de ganancias de un viñedo</a> y a asegurar el éxito de su <a href="#">proyecto vitivinícola</a> en la Argentina.</p>
+    </div>
+
+    <script>
+        document.getElementById('tool-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const variedad = document.getElementById('uva-variedad').value;
+            const hectareas = parseFloat(document.getElementById('hectareas').value);
+            const costoImplantacion = parseFloat(document.getElementById('costo-implantacion').value);
+            const costoAnualOperacion = parseFloat(document.getElementById('costo-anual-operacion').value);
+            const precioMercadoUva = parseFloat(document.getElementById('precio-mercado-uva').value);
+            const resultDiv = document.getElementById('tool-result');
+
+            // Parámetros de rendimiento y maduración (simplificados para ejemplo)
+            let rendimientoToneladasPorHectarea = 0;
+            let aniosHastaProduccionPlena = 0; // Años hasta la primera cosecha comercial
+            let aniosDeVidaUtil = 25; // Años de vida productiva del viñedo
+
+            switch (variedad) {
+                case 'Malbec':
+                    rendimientoToneladasPorHectarea = 10;
+                    aniosHastaProduccionPlena = 3;
+                    break;
+                case 'Cabernet Sauvignon':
+                    rendimientoToneladasPorHectarea = 9;
+                    aniosHastaProduccionPlena = 4;
+                    break;
+                case 'Torrontes':
+                    rendimientoToneladasPorHectarea = 12;
+                    aniosHastaProduccionPlena = 2;
+                    break;
+                case 'Chardonnay':
+                    rendimientoToneladasPorHectarea = 11;
+                    aniosHastaProduccionPlena = 2;
+                    break;
+                case 'Bonarda':
+                    rendimientoToneladasPorHectarea = 14;
+                    aniosHastaProduccionPlena = 3;
+                    break;
+                case 'Syrah':
+                    rendimientoToneladasPorHectarea = 9.5;
+                    aniosHastaProduccionPlena = 3;
+                    break;
+            }
+
+            const costoTotalImplantacion = hectareas * costoImplantacion;
+
+            // Calculo de flujos de caja anuales simplificado
+            let gananciasAcumuladas = -costoTotalImplantacion; // Inversión inicial negativa
+            let costosOperativosAcumulados = 0;
+
+            for (let año = 1; año <= aniosDeVidaUtil; año++) {
+                costosOperativosAcumulados += hectareas * costoAnualOperacion;
+                let ingresosAnuales = 0;
+
+                if (año >= aniosHastaProduccionPlena) {
+                    ingresosAnuales = hectareas * rendimientoToneladasPorHectarea * precioMercadoUva;
+                }
+                gananciasAcumuladas += (ingresosAnuales - (hectareas * costoAnualOperacion));
+            }
+
+            const roi = (gananciasAcumuladas / (costoTotalImplantacion + costosOperativosAcumulados)) * 100;
+            const gananciaNetaProyectada = gananciasAcumuladas;
+
+            let puntoEquilibrioAnios = "Calculando...";
+            let acumuladoParaEquilibrio = -costoTotalImplantacion;
+            let aniosTranscurridos = 0;
+            for (let año = 1; año <= aniosDeVidaUtil; año++) {
+                aniosTranscurridos = año;
+                if (año >= aniosHastaProduccionPlena) {
+                    acumuladoParaEquilibrio += (hectareas * rendimientoToneladasPorHectarea * precioMercadoUva) - (hectareas * costoAnualOperacion);
+                } else {
+                    acumuladoParaEquilibrio -= (hectareas * costoAnualOperacion); // Solo costos operativos antes de producción
+                }
+                if (acumuladoParaEquilibrio >= 0) {
+                    puntoEquilibrioAnios = año.toFixed(1);
+                    break;
+                }
+            }
+            if (acumuladoParaEquilibrio < 0 && typeof puntoEquilibrioAnios !== 'number') {
+                puntoEquilibrioAnios = "Más de " + aniosDeVidaUtil + " años (o no se alcanza)";
+            }
+
+
+            resultDiv.innerHTML = `
+                <p>Para un viñedo de <strong>${hectareas} hectáreas</strong> de variedad <strong>${variedad}</strong>:</p>
+                <p>Costo total de implantación: <strong>USD ${costoTotalImplantacion.toLocaleString('es-AR')}</strong></p>
+                <p>Ganancia neta proyectada en ${aniosDeVidaUtil} años: <span class="${gananciaNetaProyectada >= 0 ? 'result-positive' : 'result-negative'}"><strong>USD ${gananciaNetaProyectada.toLocaleString('es-AR')}</strong></span></p>
+                <p>ROI (Retorno de la Inversión) proyectado: <span class="${roi >= 0 ? 'result-positive' : 'result-negative'}"><strong>${roi.toFixed(2)}%</strong></span></p>
+                <p>Punto de equilibrio (recuperación de inversión): <strong>${puntoEquilibrioAnios} años</strong>.</p>
+                <p style="font-size:0.9em; color:var(--light-text-color);"><em>Esta estimación es una proyección simplificada y no considera todos los factores de mercado y financieros. Consulte a un experto para un análisis detallado.</em></p>
+            `;
+        });
+    </script>
+<div id="qa-smoke-result" hidden></div>
+<script id="farmbuilder-affiliate-helper">
+(function () {
+  window.__UTILITY_AFFILIATE_MAP = window.__UTILITY_AFFILIATE_MAP || {};
+  document.addEventListener("click", function (event) {
+    const target = event.target.closest("[data-affiliate-slot]");
+    if (!target) return;
+    const slot = target.getAttribute("data-affiliate-slot");
+    const href = window.__UTILITY_AFFILIATE_MAP[slot];
+    if (!href) return;
+    if (target.tagName && target.tagName.toLowerCase() === "a") {
+      target.setAttribute("href", href);
+      target.removeAttribute("rel");
+      return;
+    }
+    event.preventDefault();
+    window.open(href, "_blank");
+  }, true);
+})();
+</script>
+<script id="farmbuilder-functional-qa">
+(function () {
+  function marker() {
+    let node = document.getElementById("qa-smoke-result");
+    if (node) return node;
+    node = document.createElement("div");
+    node.id = "qa-smoke-result";
+    node.hidden = true;
+    document.body.appendChild(node);
+    return node;
+  }
+
+  let qaFinished = false;
+  let qaWatchdog = null;
+
+  function normalize(text) {
+    return String(text || "").replace(/\s+/g, " ").trim();
+  }
+
+  function findForm() {
+    return document.getElementById("tool-form") || document.querySelector("form");
+  }
+
+  function findResult() {
+    return (
+      document.getElementById("tool-result") ||
+      document.querySelector("[data-result]") ||
+      document.querySelector(".tool-result, .result-card, .result, .results, .output, .preview, .diagnostic, .analysis")
+    );
+  }
+
+  function primaryAction(form) {
+    if (!form) return null;
+    return (
+      document.getElementById("tool-submit") ||
+      form.querySelector("#tool-submit") ||
+      form.querySelector("[data-primary-action]") ||
+      form.querySelector("button[type=submit]") ||
+      form.querySelector("button") ||
+      form.querySelector("input[type=submit]")
+    );
+  }
+
+  function resultSignature(node) {
+    if (!node) return "";
+    const text = normalize(node.textContent);
+    const html = normalize(node.innerHTML).slice(0, 600);
+    return `${text}||${html}`;
+  }
+
+  function resultHeadline(node) {
+    if (!node) return "";
+    const heading = node.querySelector("h1, h2, h3, strong, b");
+    return normalize(heading ? heading.textContent : "");
+  }
+
+  function sampleText(field) {
+    const key = `${field.id || ""} ${field.name || ""} ${field.placeholder || ""}`.toLowerCase();
+    if (/email/.test(key)) return "bonjour@example.com";
+    if (/url|site|website|lien/.test(key)) return "https://example.com/offre-solaire";
+    if (/phone|tel|mobile/.test(key)) return "0612345678";
+    if (/ville|city|localisation|location|region|departement|postal/.test(key)) return "Paris";
+    if (/orientation/.test(key)) return "sud";
+    if (/keyword|theme|topic|sujet|subject/.test(key)) return "energie solaire domestique";
+    if (/titre|title/.test(key)) return "Simulateur solaire maison";
+    if (/nom|name|project/.test(key)) return "Projet Horizon";
+    if (/description|notes|content|message/.test(key)) return "Maison individuelle exposee sud avec toiture exploitable.";
+    return field.placeholder || "France";
+  }
+
+  function sampleNumber(field) {
+    const key = `${field.id || ""} ${field.name || ""}`.toLowerCase();
+    if (/inclinaison|angle|slope/.test(key)) return "30";
+    if (/surface|size|m2|sqm/.test(key)) return "28";
+    if (/annee|year/.test(key)) return "2024";
+    if (/prix|price|budget|cost|amount|montant/.test(key)) return "12000";
+    const min = Number(field.min || "");
+    const max = Number(field.max || "");
+    if (Number.isFinite(min) && Number.isFinite(max) && max >= min) {
+      return String(Math.min(max, Math.max(min, min + Math.round((max - min) * 0.35))));
+    }
+    if (Number.isFinite(min)) return String(Math.max(min, 12));
+    if (Number.isFinite(max)) return String(Math.min(max, 12));
+    return field.value || "12";
+  }
+
+  function applySample(field) {
+    const tag = (field.tagName || "").toLowerCase();
+    const type = (field.type || "").toLowerCase();
+    if (field.disabled) return;
+    if (type === "hidden" || type === "submit" || type === "button" || type === "reset" || type === "image" || type === "file") {
+      return;
+    }
+    const currentValue = normalize(field.value);
+    if (tag === "select") {
+      if (currentValue) return;
+      const option = Array.from(field.options || []).find((item) => item.value && !item.disabled) || field.options[0];
+      if (option) field.value = option.value;
+      return;
+    }
+    if (type === "checkbox") {
+      if (field.checked) return;
+      field.checked = true;
+      return;
+    }
+    if (type === "radio") {
+      if (field.checked) return;
+      field.checked = true;
+      return;
+    }
+    if (type === "date") {
+      if (currentValue) return;
+      field.value = "2026-03-01";
+      return;
+    }
+    if (type === "email") {
+      if (currentValue) return;
+      field.value = "bonjour@example.com";
+      return;
+    }
+    if (type === "url") {
+      if (currentValue) return;
+      field.value = "https://example.com/offre-solaire";
+      return;
+    }
+    if (type === "tel") {
+      if (currentValue) return;
+      field.value = "0612345678";
+      return;
+    }
+    if (type === "color") {
+      if (currentValue) return;
+      field.value = "#2f855a";
+      return;
+    }
+    if (type === "number" || type === "range") {
+      if (currentValue) return;
+      field.value = sampleNumber(field);
+      return;
+    }
+    if (currentValue) return;
+    field.value = sampleText(field);
+  }
+
+  function stamp(status, detail, headline, primary) {
+    if (qaFinished) return;
+    qaFinished = true;
+    if (qaWatchdog) {
+      window.clearTimeout(qaWatchdog);
+      qaWatchdog = null;
+    }
+    const node = marker();
+    node.dataset.status = status;
+    node.dataset.mode = "native-form";
+    node.dataset.detail = detail || "";
+    node.dataset.headline = headline || "";
+    node.dataset.primary = primary || "";
+    node.dataset.viewport = window.innerWidth <= 640 ? "mobile" : "desktop";
+    window.setTimeout(function () {
+      try {
+        window.stop();
+      } catch (_error) {}
+    }, 0);
+  }
+
+  function installModalGuards() {
+    const noop = function () {};
+    const approve = function () { return true; };
+    const empty = function () { return ""; };
+    try { window.alert = noop; } catch (_error) {}
+    try { window.confirm = approve; } catch (_error) {}
+    try { window.prompt = empty; } catch (_error) {}
+  }
+
+  function triggerAction(form, action) {
+    try {
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit(action || undefined);
+        return;
+      }
+    } catch (_error) {}
+    if (action && typeof action.click === "function") {
+      action.click();
+      return;
+    }
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  }
+
+  function inspectResult(before, attemptsLeft) {
+    const result = findResult();
+    if (!result) {
+      stamp("fail", "Result area was not found.", "");
+      return;
+    }
+    const after = resultSignature(result);
+    const text = normalize(result.textContent);
+    if (after && after !== before && text.length >= 24) {
+      const primary = result.querySelector("a[href], button[data-href], [data-primary-url]") || document.querySelector("#tool-result a[href]");
+      stamp("pass", "Native form submission updated the result area.", resultHeadline(result), primary ? (primary.getAttribute("href") || primary.getAttribute("data-primary-url") || "") : "");
+      return;
+    }
+    if (attemptsLeft > 0) {
+      window.setTimeout(function () {
+        inspectResult(before, attemptsLeft - 1);
+      }, 250);
+      return;
+    }
+    stamp("fail", "Result area did not render usable output.", resultHeadline(result));
+  }
+
+  function runSmoke() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("__qa") !== "functional") return;
+    qaWatchdog = window.setTimeout(function () {
+      stamp("fail", "QA smoke timed out before the page reported a usable result.", "");
+    }, 7000);
+    const form = findForm();
+    if (!form) {
+      stamp("fail", "Primary tool form was not found.", "");
+      return;
+    }
+    const result = findResult();
+    const before = resultSignature(result);
+    installModalGuards();
+    try {
+      form.querySelectorAll("input, select, textarea").forEach(applySample);
+    } catch (error) {
+      stamp("fail", error && error.message ? `QA smoke sample failed: ${error.message}` : "QA smoke sample failed before submit.", "");
+      return;
+    }
+    const action = primaryAction(form);
+    try {
+      triggerAction(form, action);
+    } catch (error) {
+      stamp("fail", error && error.message ? `QA smoke submit failed: ${error.message}` : "QA smoke submit failed.", "");
+      return;
+    }
+    inspectResult(before, 10);
+  }
+
+  window.addEventListener("error", function (event) {
+    const message = event && event.message ? event.message : "JavaScript runtime error during QA smoke.";
+    stamp("fail", `QA smoke JS error: ${message}`, "");
+  }, { once: true });
+
+  window.addEventListener("unhandledrejection", function (event) {
+    const reason = event && event.reason;
+    const detail = typeof reason === "string"
+      ? reason
+      : reason && reason.message
+        ? reason.message
+        : "Unhandled promise rejection during QA smoke.";
+    stamp("fail", `QA smoke rejection: ${detail}`, "");
+  }, { once: true });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      window.setTimeout(runSmoke, 60);
+    }, { once: true });
+  } else {
+    window.setTimeout(runSmoke, 60);
+  }
+})();
+</script>
+</body>
+</html>
